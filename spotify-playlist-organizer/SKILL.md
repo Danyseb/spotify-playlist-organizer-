@@ -11,6 +11,7 @@ Antes de prometer cualquier acción, revisa qué herramientas de Spotify están 
 - Usa la búsqueda para ubicar la playlist: el resultado trae nombre, dueño, URI y `can_edit_items` (si Daniel puede editarla). No trae las canciones.
 - Si no puedes leer las canciones de una playlist, no inventes su contenido. Pide a Daniel que la exporte a CSV con Exportify (ver abajo) y trabaja con ese archivo.
 - Si no puedes modificar una playlist, entrega la lista final para que la edite en Spotify, u ofrece crear una playlist nueva con el conector (aclara que el conector elige las canciones desde una descripción y puede no respetar tu lista exacta).
+- **Chrome (Claude in Chrome) sí puede** lo que el conector no: leer las canciones de cualquier playlist, crear carpetas y playlists dentro de carpetas, renombrar, mover playlists entre carpetas y agregar canciones en bloque a las playlists de Daniel. Ver «Spotify web en Chrome». No puede arrastrar (el drag & drop del reproductor web no responde), quitar canciones de playlists de otros, ni agregar archivos locales del dueño de una playlist (`spotify:local:…`).
 - Dile siempre qué puedes y qué no puedes hacer antes de empezar.
 
 ## Leer un CSV de Exportify
@@ -47,6 +48,11 @@ Reglas al leerlo:
 - Para un set de DJ, prioriza las keys de Rekordbox si Daniel las tiene; las de Spotify son una referencia.
 - Al terminar, entrega la lista nueva también como CSV con `Track URI`, para que Daniel la importe o la reconstruya en Spotify.
 
+## Mapa de la biblioteca
+- La estructura de carpetas vigente está en el doc del proyecto Djing `claude/estructura-biblioteca-spotify.md`. Léelo antes de clasificar o mover, y actualízalo después de cada cambio.
+- Nombres exactos que confunden: `Breaks/Bass`, `Trap/Future Bass` y `UK Garage/Bassline` van sin espacios alrededor de la barra. La playlist de Daniel es `EDM ` (con espacio al final) y dentro de ELECTRONIC MUSIC GENRES también está `EDM` de Alberto: distínguelas por el subtítulo de carpeta (`Indie Dance/ EDM`).
+- Las playlists de amigos que Daniel guarda se clasifican canción por canción y se copian a sus playlists; las de amigos nunca se modifican.
+
 ## Antes de tocar nada
 1. Identifica la playlist objetivo por nombre exacto. Si hay varias parecidas, pregunta cuál.
 2. Lee el contenido completo: nombre, número de tracks, artistas, duración y fecha de agregado. Si la lectura está incompleta (paginación cortada, CSV parcial), dilo y no continúes como si estuviera completa.
@@ -66,6 +72,42 @@ Reglas al leerlo:
 - Usa el género del **álbum** y de **cada artista** del track. Combínalos y elimina duplicados.
 - Si no hay género en ninguna fuente, clasifica como "sin clasificar". No adivines.
 - Cuando un track tenga varios géneros, asígnalo al género principal y menciona los secundarios solo si Daniel lo pide.
+
+## Clasificar canción por canción (playlists mezcladas)
+1. Lee el CSV de Exportify con código, no a mano.
+2. `Genres` viene **por artista**, no por canción: úsalo junto con el BPM como filtro.
+   - Dubstep 135–155 (o 67–78), Drum and Bass ≥160, Trance ≥126, Psytrance ≥134, Hardstyle → Hard House solo si ≥140, Moombahton 90–115 o etiqueta explícita, Dancehall <118.
+   - Prioridad de más específico a más genérico: acid/hard/melodic techno → psytrance → DnB → dubstep → trap/future bass → moombahton → dancehall → bassline/UK funky → big room/melbourne bounce → trance → brazilian bass/slap house → g-house/bass house → afro/latin/tribal/organic/melodic/tropical house → **tech house (antes que minimal techno y techno)** → minimal techno → techno → deep → french → nu disco/disco house/funky → chicago → acid house → hard house → future house → progressive house → electro house → eurodance → indie dance/new rave → edm → `house` genérico = Classic House.
+3. Sin género en Spotify: estima por artista y márcalo como estimación con confianza alta/media/baja. Nunca lo presentes como dato.
+4. Entrega la propuesta como Sheet (artifact tipo Sheets): columna **Destino** con desplegable de playlists, **Estimación** (sí/vacío), **Motivo** (géneros usados o "estimación por artista (confianza X)"), BPM, Camelot, Energía, URI. Ordénala por carpeta y BPM. En el chat da solo el resumen por playlist.
+5. Si un género no tiene playlist, pregunta si se fusiona con un subgénero parecido o se crea una nueva.
+6. Espera el "agrega" de Daniel. Lee de nuevo la Sheet antes de agregar por si cambió algún destino.
+
+## Spotify web en Chrome: recetas rápidas
+**Arranque**
+- Carga en una sola ToolSearch `tabs_context_mcp, navigate, computer, javascript_tool, browser_batch, find`. Trabaja en una pestaña nueva en open.spotify.com y ciérrala al terminar.
+- El URL de una playlist sale del conector (`search`), no del DOM: leer links del DOM puede quedar bloqueado.
+- Define en la página un objeto de ayuda (`window.__sp` / `window.__g`) con `sleep`, `grid`, `sc` (contenedor con scroll), `findRow`, `open`, `back`; así cada paso posterior es una línea.
+
+**Biblioteca (barra izquierda)**
+- Es una lista virtualizada: `[role="grid"][aria-label="Your Library"]`. Para listar, haz scroll del contenedor y junta filas por `aria-rowindex`.
+- Abrir carpeta: clic al `[role="button"]` de la fila. Regresar: botón con aria-label "Go back".
+- Centrar una fila: `scrollIntoView({block:'center'})` + agrega un espaciador de 700–800 px al final de la lista para que también se centren las últimas filas. Verifica la `y` antes de hacer clic.
+- **Mover playlist a carpeta (método que sí funciona):** clic derecho **real** sobre la fila (un `contextmenu` sintético no abre el menú) → con JS: hover sintético (`pointerover/pointerenter/mouseover/mouseenter/mousemove`) sobre "Move to folder" → en el input "Find a folder" pon el texto con el setter nativo de `value` + evento `input` (encuentra subcarpetas por nombre) → `.click()` al resultado → verifica que la fila ya no está.
+- Los menús cambian de tamaño y de dirección (las playlists privadas tienen menú más corto). Nunca uses coordenadas fijas para los items del menú: siempre ubícalos con JS.
+- **Crear carpeta:** botón Create (+) → Folder → aparece arriba como "New Folder" → clic derecho → Rename → cmd+a → nombre → Enter.
+- **Crear playlist dentro de una carpeta:** abre la carpeta primero → Create → Playlist → "Name & details". Spotify la crea **pública**: avísale a Daniel.
+- El reproductor web ordena la barra por "Recents"; el orden manual (Custom order) lo hace Daniel arrastrando en la app de escritorio.
+
+**Agregar canciones en bloque desde una playlist (p. ej. la de un amigo)**
+1. Abre la playlist y arma una sola vez el índice `id de track → aria-rowindex` con un scroll completo de `main [data-testid="playlist-tracklist"]`.
+2. Para encontrar un track, salta con un scroll calculado (filas de 56 px) en lugar de recorrer la lista: unos 200 ms por track.
+3. Selección: el primer track con clic normal y los demás con cmd+clic sintético (`MouseEvent` con `metaKey:true` sobre `[data-testid="tracklist-row"]`). Verifica `aria-selected="true"`. Si un track ya está seleccionado, no le vuelvas a dar cmd+clic, porque lo deselecciona. La selección se mantiene al hacer scroll.
+4. Cada llamada JS se corta a los 45 s: selecciona en partes de ≤15 tracks y procesa ≤3 destinos por `browser_batch`.
+5. Centra el último seleccionado, da clic derecho real y con JS: hover sobre "Add to playlist" → input "Find a playlist" → elige el menuitem cuyo nombre es exacto **y** cuyo subtítulo trae la carpeta.
+6. Duplicados: si aparece el diálogo, elige "Add new ones" (solo nuevas) o "Don't add" si ya estaban todas. Con 1 sola canción puede no salir diálogo: revisa antes de repetir.
+7. El aviso "Added to X" tarda unos 2 s.
+8. Si un batch se corta por tiempo, revisa qué alcanzó a agregarse antes de repetir: repetir a ciegas crea duplicados.
 
 ## Reglas de guardado
 - Al crear o llenar una playlist, agrega canciones en lotes de máximo 100.
