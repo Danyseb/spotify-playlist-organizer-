@@ -8,6 +8,7 @@ description: Usa esta skill cuando Daniel pida organizar, ordenar, limpiar, dedu
 ## Paso 0: revisa qué puede hacer el conector
 Antes de prometer cualquier acción, revisa qué herramientas de Spotify están disponibles en esta sesión.
 - Lo verificado en noviembre de 2026: el conector puede **buscar** (incluye las playlists de Daniel), **crear playlists nuevas** desde una descripción (requiere Premium) y **guardar o quitar** elementos de la biblioteca. **No puede** leer las canciones de una playlist existente ni agregar, quitar o reordenar sus canciones.
+- Busca **una playlist por consulta** ("my playlist Big Room House"). Si pides varias en una sola búsqueda, el conector puede generar una playlist nueva con IA en lugar de buscar.
 - Usa la búsqueda para ubicar la playlist: el resultado trae nombre, dueño, URI y `can_edit_items` (si Daniel puede editarla). No trae las canciones.
 - Si no puedes leer las canciones de una playlist, no inventes su contenido. Pide a Daniel que la exporte a CSV con Exportify (ver abajo) y trabaja con ese archivo.
 - Si no puedes modificar una playlist, entrega la lista final para que la edite en Spotify, u ofrece crear una playlist nueva con el conector (aclara que el conector elige las canciones desde una descripción y puede no respetar tu lista exacta).
@@ -76,6 +77,7 @@ Reglas al leerlo:
 ## Clasificar canción por canción (playlists mezcladas)
 1. Lee el CSV de Exportify con código, no a mano.
 2. `Genres` viene **por artista**, no por canción: úsalo junto con el BPM como filtro.
+   - `stutter house` → Stutter House; `bassline` o `rally house` a 128–142 BPM → UK Garage/Bassline.
    - Dubstep 135–155 (o 67–78), Drum and Bass ≥160, Trance ≥126, Psytrance ≥134, Hardstyle → Hard House solo si ≥140, Moombahton 90–115 o etiqueta explícita, Dancehall <118.
    - Prioridad de más específico a más genérico: acid/hard/melodic techno → psytrance → DnB → dubstep → trap/future bass → moombahton → dancehall → bassline/UK funky → big room/melbourne bounce → trance → brazilian bass/slap house → g-house/bass house → afro/latin/tribal/organic/melodic/tropical house → **tech house (antes que minimal techno y techno)** → minimal techno → techno → deep → french → nu disco/disco house/funky → chicago → acid house → hard house → future house → progressive house → electro house → eurodance → indie dance/new rave → edm → `house` genérico = Classic House.
 3. Sin género en Spotify: estima por artista y márcalo como estimación con confianza alta/media/baja. Nunca lo presentes como dato.
@@ -105,7 +107,8 @@ Reglas al leerlo:
 3. Selección: el primer track con clic normal y los demás con cmd+clic sintético (`MouseEvent` con `metaKey:true` sobre `[data-testid="tracklist-row"]`). Verifica `aria-selected="true"`. Si un track ya está seleccionado, no le vuelvas a dar cmd+clic, porque lo deselecciona. La selección se mantiene al hacer scroll.
 4. Cada llamada JS se corta a los 45 s: selecciona en partes de ≤15 tracks y procesa ≤3 destinos por `browser_batch`.
 5. Centra el último seleccionado, da clic derecho real y con JS: hover sobre "Add to playlist" → input "Find a playlist" → elige el menuitem cuyo nombre es exacto **y** cuyo subtítulo trae la carpeta.
-6. Duplicados: si aparece el diálogo, elige "Add new ones" (solo nuevas) o "Don't add" si ya estaban todas. Con 1 sola canción puede no salir diálogo: revisa antes de repetir.
+6. Duplicados: si aparece el diálogo, elige "Add new ones" (solo nuevas) o "Don't add" si ya estaban todas.
+   - **Con 1 sola canción Spotify NO avisa y la duplica.** Antes de agregar una canción suelta, revisa la playlist destino en otra pestaña: saca su URL con `search` del conector (busca una playlist a la vez; varias juntas hacen que el conector genere una playlist con IA), haz scroll de su lista y busca la canción por título + artista (el id puede cambiar por relinking). Si ya está, no la agregues.
 7. El aviso "Added to X" tarda unos 2 s.
 8. Si un batch se corta por tiempo, revisa qué alcanzó a agregarse antes de repetir: repetir a ciegas crea duplicados.
 
