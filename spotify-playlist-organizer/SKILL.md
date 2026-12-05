@@ -109,10 +109,10 @@ Reglas al leerlo:
 2. Para encontrar un track, salta con un scroll calculado (filas de 56 px) en lugar de recorrer la lista: unos 200 ms por track.
 3. Selección: el primer track con clic normal y los demás con cmd+clic sintético (`MouseEvent` con `metaKey:true` sobre `[data-testid="tracklist-row"]`). Verifica `aria-selected="true"`. Si un track ya está seleccionado, no le vuelvas a dar cmd+clic, porque lo deselecciona. La selección se mantiene al hacer scroll.
 4. Cada llamada JS se corta a los 45 s: selecciona en partes de ≤15 tracks y procesa ≤3 destinos por `browser_batch`.
-5. Centra el último seleccionado, da clic derecho real y con JS: hover sobre "Add to playlist" → input "Find a playlist" → elige el menuitem cuyo nombre es exacto **y** cuyo subtítulo trae la carpeta.
+5. Centra el último seleccionado, da clic derecho real **sobre un área vacía de la fila** (entre "Date added" y la duración), nunca sobre el link del álbum ni del artista: ahí abre el menú del álbum y "Add to playlist" agrega el álbum completo (y varias veces si reintentas). El menú correcto trae "Remove from this playlist" y "Save to your Liked Songs". Después, con JS: hover sobre "Add to playlist" → input "Find a playlist" → elige el menuitem cuyo nombre es exacto **y** cuyo subtítulo trae la carpeta.
 6. Duplicados: si aparece el diálogo, elige "Add new ones" (solo nuevas) o "Don't add" si ya estaban todas.
    - **Con 1 sola canción Spotify NO avisa y la duplica.** Antes de agregar una canción suelta, revisa la playlist destino en otra pestaña: saca su URL con `search` del conector (busca una playlist a la vez; varias juntas hacen que el conector genere una playlist con IA), haz scroll de su lista y busca la canción por título + artista (el id puede cambiar por relinking). Si ya está, no la agregues.
-7. El aviso "Added to X" tarda unos 2 s.
+7. El aviso "Added to X" tarda unos 2 s, y el diálogo de duplicados puede tardar más de 1 s en salir: espera hasta ~4 s antes de dar por hecho que no hubo diálogo. Confirma el toast con el nombre exacto de la playlist (un toast anterior puede seguir en pantalla). Si sale "Some already added", elige "Add new ones"; si ya están todas, "Don't add".
 8. Si un batch se corta por tiempo, revisa qué alcanzó a agregarse antes de repetir: repetir a ciegas crea duplicados.
 
 ## Reglas de guardado
