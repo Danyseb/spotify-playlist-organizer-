@@ -28,7 +28,7 @@ Reglas al leerlo:
 - **Duración:** convierte `Duration (ms)` a minutos:segundos.
 - **BPM:** `Tempo` es el BPM. Redondéalo a entero.
 - **Energía:** `Energy` va de 0 a 1. Multiplícalo por 10 para usar la escala 1-10 de la skill `djing-setlist`.
-- **Género:** usa la columna `Genres`. Si está vacía, aplica las reglas de clasificación por género de abajo o marca "sin clasificar".
+- **Género:** usa la columna `Genres`. Si está vacía, aplica las reglas de clasificación de abajo; si aun así no hay información suficiente, el destino es la playlist **unknown genre**.
 - **Tonalidad a Camelot:** `Key` es la nota (0 = C … 11 = B; -1 = sin detectar) y `Mode` es 1 = mayor, 0 = menor. Convierte así:
 
 | Key | Nota | Mayor (Mode 1) | Menor (Mode 0) |
@@ -71,7 +71,7 @@ Reglas al leerlo:
 
 ## Reglas de clasificación por género
 - Usa el género del **álbum** y de **cada artista** del track. Combínalos y elimina duplicados.
-- Si no hay género en ninguna fuente, clasifica como "sin clasificar". No adivines.
+- Si no hay género en ninguna fuente y no puedes estimarlo con confianza, el destino es la playlist **unknown genre** (carpeta ELECTRONIC MUSIC GENRES). No adivines.
 - Cuando un track tenga varios géneros, asígnalo al género principal y menciona los secundarios solo si Daniel lo pide.
 
 ## Clasificar canción por canción (playlists mezcladas)
@@ -81,6 +81,9 @@ Reglas al leerlo:
    - Dubstep 135–155 (o 67–78), Drum and Bass ≥160, Trance ≥126, Psytrance ≥134, Hardstyle → Hard House solo si ≥140, Moombahton 90–115 o etiqueta explícita, Dancehall <118.
    - Prioridad de más específico a más genérico: acid/hard/melodic techno → psytrance → DnB → dubstep → trap/future bass → moombahton → dancehall → bassline/UK funky → big room/melbourne bounce → trance → brazilian bass/slap house → g-house/bass house → afro/latin/tribal/organic/melodic/tropical house → **tech house (antes que minimal techno y techno)** → minimal techno → techno → deep → french → nu disco/disco house/funky → chicago → acid house → hard house → future house → progressive house → electro house → eurodance → indie dance/new rave → edm → `house` genérico = Classic House.
 3. Sin género en Spotify: estima por artista y márcalo como estimación con confianza alta/media/baja. Nunca lo presentes como dato.
+   - **Información insuficiente → unknown genre.** Decide tú, sin preguntar, y manda a **unknown genre** cualquier canción en la que tu estimación sea de confianza **baja**: artista que no conoces, género de Spotify que no encaja en ninguna playlist y no tiene una cercana, o BPM que no cuadra con ningún género posible. Ponla en la Sheet con Destino "unknown genre" y en Motivo la razón corta (p. ej. "artista desconocido, sin género", "BPM 110 sin género que cuadre").
+   - Solo las estimaciones de confianza alta o media van a una playlist de género. En el resumen del chat di cuántas fueron a unknown genre.
+   - Agrega "unknown genre" como opción del desplegable Destino en cada Sheet, para que Daniel pueda mover ahí lo que no le convenza.
 4. Entrega la propuesta como Sheet (artifact tipo Sheets): columna **Destino** con desplegable de playlists, **Estimación** (sí/vacío), **Motivo** (géneros usados o "estimación por artista (confianza X)"), BPM, Camelot, Energía, URI. Ordénala por carpeta y BPM. En el chat da solo el resumen por playlist.
 5. Si un género no tiene playlist, pregunta si se fusiona con un subgénero parecido o se crea una nueva.
 6. Espera el "agrega" de Daniel. Lee de nuevo la Sheet antes de agregar por si cambió algún destino.
